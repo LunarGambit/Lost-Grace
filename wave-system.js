@@ -14,7 +14,7 @@ export function waveRules(wave){
  const reward=milestone?20*wave:wave<=10?50:50+25*decade;
  const equipment=milestone?(wave<=30?5:wave<=40?8:wave<=50?9:wave<=60?10:12):wave<=10?2:decade+2;
  const minRarity=wave>=56?3:wave>=45?2:wave>=40?1:0,maxRarity=wave>=29?4:wave>=15?3:wave>=6?2:1;
- return {wave,quota:quotas[wave-1],spawnRate:wave*6,cap:ENEMY_CAP,hpMultiplier:1.05**(wave-1),damageMultiplier:1.002**(wave-1),bossDamageMultiplier:1.25**(wave-1),speedMultiplier:1+.0005*(wave-1),bossHp:bossHealth[wave-1],bossType:(wave-1)%4,bossXpMultiplier:wave<=10?25:wave<=25?50:100,grace,scrap:reward,gold:reward,equipment,minRarity,maxRarity,chests:wave<=30?5:0,anvil:ANVIL_WAVES.includes(wave),blacksmith:BLACKSMITH_WAVES.includes(wave)};
+ return {wave,quota:quotas[wave-1],spawnRate:wave<=10?wave*2:wave*6,cap:ENEMY_CAP,hpMultiplier:1.05**(wave-1),damageMultiplier:1.002**(wave-1),bossDamageMultiplier:1.25**(wave-1),speedMultiplier:1+.0005*(wave-1),bossHp:bossHealth[wave-1],bossType:(wave-1)%4,bossXpMultiplier:wave<=10?25:wave<=25?50:100,grace,scrap:(wave<=25?50:75)*(milestone?2:1),gold:reward,equipment,minRarity,maxRarity,chests:wave<=30?5:0,anvil:ANVIL_WAVES.includes(wave),blacksmith:BLACKSMITH_WAVES.includes(wave)};
 }
 const diamondThresholds=[150,300,500,750,1250,1750,2500,3000,4500,6000];
 export function bloodDiamondBonus(copies,damage){return .05*diamondThresholds.slice(0,Math.max(0,Math.min(5,Math.floor(copies)))*2).filter(n=>damage>=n).length;}
