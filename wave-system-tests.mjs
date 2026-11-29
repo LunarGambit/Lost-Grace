@@ -35,7 +35,7 @@ assert.equal(rollWaveRarity(56,0,()=>0),'mythic');
 console.log('Wave rarity restrictions and Luck checks passed.');
 
 
-for(let wave=1;wave<=70;wave++){const rules=waveRules(wave);assert.equal(rules.hpMultiplier,1.05**(wave-1));assert.equal(rules.damageMultiplier,1.002**(wave-1));assert.equal(rules.bossDamageMultiplier,1.25**(wave-1));assert.equal(rules.speedMultiplier,1+.0005*(wave-1));assert.equal(rules.spawnRate,wave<=10?wave*2:wave*6);assert.equal(rules.cap,750);}
+for(let wave=1;wave<=70;wave++){const rules=waveRules(wave);assert.equal(rules.hpMultiplier,1.05**(wave-1));assert.equal(rules.damageMultiplier,1.002**(wave-1));assert.equal(rules.bossDamageMultiplier,1.25**(wave-1));assert.equal(rules.speedMultiplier,1+.0005*(wave-1));assert.equal(rules.spawnRate,wave<=10?wave*2:wave<=20?wave*4:wave*6);assert.equal(rules.cap,750);}
 
 assert.equal(waveRewards(1,{monkeys:5}).gold,63);
 assert.equal(waveRewards(1,{monkeys:5,coinpurse:10,bloodDiamond:5,damageTaken:6000}).gold,113);

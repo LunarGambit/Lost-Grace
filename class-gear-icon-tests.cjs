@@ -1,0 +1,7 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/index.html','utf8'),start=html.indexOf('function applyClassArmorIcons(){'),source=html.slice(start,html.indexOf('const availableClasses=',start));
+for(const character of ['Amazon','Druid','Ranger','Sorcerer','Warrior','Witch']){
+ const catalog={};for(const slot of ['head','chest','waist','boots','gloves'])for(const tier of ['common','uncommon','rare','mythic','holy'])for(const role of ['ranged','melee'])for(const named of [false,true])catalog[slot+tier+role+named]={slot,rarity:tier,role,stats:{hp:30},...(named?{namedBonus:0}:{})};catalog.weapon={slot:'weapon',name:'Cudgel',src:'weapon.png'};catalog.offhand={slot:'offhand',name:'Shield',src:'shield.png'};
+ const c={selectedClass:()=>character,gearCatalog:catalog,namedArmorNames:{ranged:['Hunter'],melee:['Hunter']}};vm.createContext(c);vm.runInContext(source,c);c.applyClassArmorIcons();for(const item of Object.values(catalog)){if(['weapon','offhand'].includes(item.slot))continue;assert.ok(fs.existsSync(__dirname+'/'+item.src),item.src);assert.ok(item.src.includes('/'+character+'/'));assert.ok(item.name.startsWith(character+' '));assert.equal(item.name.endsWith(' of the Hunter'),item.namedBonus!==undefined);assert.equal(item.stats.hp,30);}assert.equal(catalog.weapon.src,'weapon.png');assert.equal(catalog.offhand.src,'shield.png');
+}
+console.log('All 30 class icon paths verified across armor slots, rarities, roles, and named variants; stats and weapon/offhand icons unchanged.');

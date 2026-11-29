@@ -5,6 +5,7 @@ const graceRewards=[100, 100, 100, 100, 500, 100, 100, 100, 200, 500, 200, 200, 
 export const ENEMY_CAP=750;
 export const PREPARATION_SECONDS=30;
 export const ANVIL_WAVES=[15,22,30,35,40,45,50,55,60,65];
+export const OWL_WAVES=ANVIL_WAVES.filter((_,i)=>i%2===0);
 export const BLACKSMITH_WAVES=[18,27,32,37,42,47,52,57,62,67];
 export const ECONOMY=Object.freeze({enchant:100,heal:500,healFraction:.4,chest:50,affix:[50,75,100,125,150],upgrade:[25,50,100,200],rerollGrace:[50,75,100,125,150,200,250],rerollScrap:[25,50,75,100,125,150,175],blacksmith:{grace:500,scrap:250,gold:150},discard:[5,10,15,20,25],runeDiscardGrace:75});
 export function waveRules(wave){
@@ -14,7 +15,7 @@ export function waveRules(wave){
  const reward=milestone?20*wave:wave<=10?50:50+25*decade;
  const equipment=milestone?(wave<=30?5:wave<=40?8:wave<=50?9:wave<=60?10:12):wave<=10?2:decade+2;
  const minRarity=wave>=56?3:wave>=45?2:wave>=40?1:0,maxRarity=wave>=29?4:wave>=15?3:wave>=6?2:1;
- return {wave,quota:quotas[wave-1],spawnRate:wave<=10?wave*2:wave*6,cap:ENEMY_CAP,hpMultiplier:1.05**(wave-1),damageMultiplier:1.002**(wave-1),bossDamageMultiplier:1.25**(wave-1),speedMultiplier:1+.0005*(wave-1),bossHp:bossHealth[wave-1],bossType:(wave-1)%4,bossXpMultiplier:wave<=10?25:wave<=25?50:100,grace,scrap:(wave<=25?50:75)*(milestone?2:1),gold:reward,equipment,minRarity,maxRarity,chests:wave<=30?5:0,anvil:ANVIL_WAVES.includes(wave),blacksmith:BLACKSMITH_WAVES.includes(wave)};
+ return {wave,quota:quotas[wave-1],spawnRate:wave<=10?wave*2:wave<=20?wave*4:wave*6,cap:ENEMY_CAP,hpMultiplier:1.05**(wave-1),damageMultiplier:1.002**(wave-1),bossDamageMultiplier:1.25**(wave-1),speedMultiplier:1+.0005*(wave-1),bossHp:bossHealth[wave-1],bossType:(wave-1)%4,bossXpMultiplier:wave<=10?25:wave<=25?50:100,grace,scrap:(wave<=25?50:75)*(milestone?2:1),gold:reward,equipment,minRarity,maxRarity,chests:wave<=30?5:0,owl:OWL_WAVES.includes(wave),anvil:ANVIL_WAVES.includes(wave)&&!OWL_WAVES.includes(wave),blacksmith:BLACKSMITH_WAVES.includes(wave)};
 }
 const diamondThresholds=[150,300,500,750,1250,1750,2500,3000,4500,6000];
 export function bloodDiamondBonus(copies,damage){return .05*diamondThresholds.slice(0,Math.max(0,Math.min(5,Math.floor(copies)))*2).filter(n=>damage>=n).length;}

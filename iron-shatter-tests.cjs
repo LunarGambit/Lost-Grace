@@ -1,15 +1,15 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync('index.html','utf8');
-class V{constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z})}clone(){return new V(this.x,this.y,this.z)}sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this}dot(v){return this.x*v.x+this.y*v.y+this.z*v.z}addScaledVector(v,s){this.x+=v.x*s;this.y+=v.y*s;this.z+=v.z*s;return this}lengthSq(){return this.dot(this)}copy(v){Object.assign(this,v);return this}}
-const enemy=(x,z)=>({hp:1000,outer:{position:new V(x,0,z)}});
-const targets=[enemy(0,1),enemy(0,11.9),enemy(4.1,6),enemy(0,12.1),enemy(0,-1)];let healed=0;
-const wave={origin:new V(),dir:new V(0,0,1),range:12,width:8,distance:0,hits:new Map(),member:{},sprite:{position:new V()},zone:{}};
-let hourglass=0;
-const ctx={wolves:targets,buffs:{attack:0},prototypeCritFactor:()=>1,weaponAttackPower:()=>100,itemDamageMultiplier:()=>1,itemCount:id=>id==='iron-hammer'?1:id==='timeless-hourglass'?hourglass:0,cupMultiplier:()=>1,activePowerup:()=>false,weaponHit:(e,d)=>e.hp-=d,prototypeHealOnHit:()=>healed++,gearStats:()=>({healing:0}),elapsed:0,ironWaves:[wave],scene:{remove(){}},updateIronWaveBatch(){}};
-vm.createContext(ctx);vm.runInContext(html.slice(html.indexOf('function applyIronShatterDamage('),html.indexOf('function isPlayerAirborne(')),ctx);
-ctx.applyIronShatterDamage(wave);
-assert.deepEqual(targets.map(e=>e.hp),[895,895,1000,1000,1000]);assert.equal(wave.distance,0);assert.equal(healed,2);
-ctx.tickIronWaves(.1);ctx.tickIronWaves(1);assert.deepEqual(targets.map(e=>e.hp),[895,895,1000,1000,1000]);
-hourglass=1;wave.hits.clear();ctx.applyIronShatterDamage(wave);assert.equal(targets[1].hp,685);
-const attack=html.slice(html.indexOf('function attackIronWave('),html.indexOf('function applyIronShatterDamage('));assert.match(attack,/applyIronShatterDamage\(wave\)/);
-console.log('Iron Hammer immediate full-area hit, bounds, no delayed duplicate damage, and Hourglass checks passed.');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const source=html.slice(html.indexOf('function meleeImpact('),html.indexOf('function isPlayerAirborne('));
+function enemy(x,hp=1000){return {hp,outer:{position:{x,clone(){return this},distanceToSquared(p){return (x-p.x)**2}}}}}
+for(const copies of [0,1,3])for(const hourglass of [0,1]){
+ const enemies=[enemy(0),enemy(10),enemy(11),enemy(13)],hits=[],heals=[],visuals=[];
+ const c={wolves:enemies,itemCount:id=>id==='iron-hammer'?copies:id==='timeless-hourglass'?hourglass:0,nearbyEnemies:()=>enemies,weaponHit:(e,d,crit)=>{e.hp-=d;hits.push([e,d,crit])},prototypeHealOnHit:(m,n)=>{heals.push(n);return n},gearStats:()=>({healing:6}),itemBlastVisual:(p,r)=>visuals.push(r),elapsed:1};
+ vm.createContext(c);vm.runInContext(source,c);assert.equal(c.meleeImpact({},enemies[0],100,true),true);
+ const repeats=copies?1+hourglass:1;assert.equal(enemies[0].hp,1000-100*repeats);assert.equal(enemies[1].hp,copies?1000-100*repeats:1000);assert.equal(enemies[2].hp,copies===3?1000-100*repeats:1000);assert.equal(enemies[3].hp,1000);assert.equal(heals.length,hits.length);assert.ok(hits.every(h=>h[2]));assert.deepEqual(visuals,copies?[10+copies-1]:[]);
+ enemies[0].hp=0;const before=hits.length;assert.equal(c.meleeImpact({},enemies[0],100,true),false);assert.equal(hits.length,before);
+}
+assert.equal((html.match(/meleeImpact\(member,victim,damage,critical>1\)/g)||[]).length,2);
+assert.ok(html.includes('meleeImpact(member,target,damage,meleeCrit>1)'));
+assert.ok(!html.includes('attackIronWave'));assert.ok(!html.includes('tickIronWaves'));assert.ok(!html.includes('ironShatterGeometry'));
+console.log('Iron Hammer melee explosions: full damage, radius/copies, Hourglass, critical hits, per-hit healing, no recursion, dead targets, and both melee paths passed.');

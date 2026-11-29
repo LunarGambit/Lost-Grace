@@ -1,0 +1,5 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+(async()=>{const {waveRules}=await import('./wave-system.js');const waves=Array.from({length:70},(_,i)=>i+1);assert.deepEqual(waves.filter(w=>waveRules(w).owl),[15,30,40,50,60]);assert.deepEqual(waves.filter(w=>waveRules(w).anvil),[22,35,45,55,65]);
+const html=fs.readFileSync(__dirname+'/index.html','utf8'),line=name=>html.split(/\r?\n/).find(l=>l.startsWith('function '+name+'('));
+for(const tier of ['white','blue','purple','gold']){const source={id:'source',tier,max:10},eligible={id:'eligible',tier,max:10},capped={id:'capped',tier,max:1},other={id:'other',tier:'different',max:10};const c={itemDefs:[source,eligible,capped,other],itemCount:id=>id==='capped'?1:0};vm.createContext(c);vm.runInContext(line('reforgeOptions')+'\n'+line('owlTradeOptions'),c);assert.deepEqual(Array.from(c.owlTradeOptions(source)),[eligible]);c.itemCount=()=>10;assert.equal(c.owlTradeOptions(source).length,0);}
+console.log('Owl schedule, all-tier exchange pools, source exclusion, copy caps, and exhausted pools passed.');})().catch(e=>{console.error(e);process.exitCode=1});

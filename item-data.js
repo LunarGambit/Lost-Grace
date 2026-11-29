@@ -30,7 +30,7 @@ export const newItems=[
  ['fortitude','Fortitude','Convert 50% of magic defense into defense; +5 percentage points per additional copy'],
  ['blood-thirsty','Blood Thirsty','Heal 1 HP per attack hit per copy; healing can exceed maximum HP by 25% per copy'],
  ['hunters-eye',"Hunter's Eye",'Critical hits have a 5% chance to deal 3× their normal critical damage; +2.5 percentage points per additional copy'],
- ['wings-of-light','Wings of Light',"Hold jump while falling to hover for up to 6 seconds; +1 second per additional copy. Movement speed is 40% lower while hovering. Sprinting while airborne consumes stamina with this item."],
+ ['wings-of-light','Wings of Light',"Hold jump while falling to hover for up to 6 seconds; +1 second per additional copy. Hover at your full movement speed. Sprinting while airborne consumes stamina with this item."],
  ['blood-pact','Blood Pact','Deal 15% more damage per copy; lose 1 HP per copy each attack'],
  ['locust-swarm','Locust Swarm',"+25% damage-over-time damage per copy. Applying a damaging status also applies it to you, using your maximum HP and attack power, at 25% strength plus 5 percentage points per additional copy."],
  ['canibilism','Canibilism','Heal 2 HP per copy for each damage-over-time tick on an enemy'],

@@ -9,3 +9,4 @@ restored=checkpoint.consume();assert.equal(restored.items['golden-cup'],0);asser
 checkpoint.capture({items:{'golden-cup':0}});assert.equal(checkpoint.consume(),null);
 checkpoint.clear();assert.equal(checkpoint.available,0);
 console.log('Checkpoint isolation, cumulative consumption, and eligibility checks passed.');
+
